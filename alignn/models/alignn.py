@@ -280,7 +280,9 @@ class ALIGNN(nn.Module):
             self.link = torch.sigmoid
 
     def forward(
-        self, g: Union[Tuple[dgl.DGLGraph, dgl.DGLGraph], dgl.DGLGraph]
+        self,
+        g: Union[Tuple[dgl.DGLGraph, dgl.DGLGraph], dgl.DGLGraph],
+        return_features: bool = False,
     ):
         """ALIGNN : start with `atom_features`.
 
@@ -296,6 +298,8 @@ class ALIGNN(nn.Module):
 
             # angle features (fixed)
             z = self.angle_embedding(lg.edata.pop("h"))
+        elif isinstance(g, (tuple, list)):
+            g = g[0]
         if self.config.extra_features != 0:
             features = g.ndata["extra_features"]
             # print('g',g)
@@ -323,6 +327,7 @@ class ALIGNN(nn.Module):
 
         # norm-activation-pool-classify
         h = self.readout(g, x)
+        h_graph = h
         # print("h", h, h.shape)
         # print('features',features.shape)
         if self.config.extra_features != 0:
@@ -346,4 +351,11 @@ class ALIGNN(nn.Module):
         if self.classification:
             # out = torch.round(torch.sigmoid(out))
             out = self.softmax(out)
-        return torch.squeeze(out)
+        out = torch.squeeze(out)
+        if return_features:
+            return out, {
+                "h_nodes": x,
+                "h_edges": y,
+                "h_graph": h_graph,
+            }
+        return out

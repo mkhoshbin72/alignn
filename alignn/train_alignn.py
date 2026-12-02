@@ -135,6 +135,12 @@ parser.add_argument(
     help="Checkpoint file path for model",
 )
 
+parser.add_argument(
+    "--pretrained_backbone_path",
+    default=None,
+    help="Path to SSL-pretrained backbone or SSL checkpoint (.pt)",
+)
+
 
 parser.add_argument(
     "--device",
@@ -160,6 +166,7 @@ def train_for_folder(
     file_format="poscar",
     restart_model_path=None,
     output_dir=None,
+    pretrained_backbone_path=None,
 ):
     """Train for a folder."""
     setup(rank=rank, world_size=world_size)
@@ -201,6 +208,8 @@ def train_for_folder(
         config.batch_size = int(batch_size)
     if epochs is not None:
         config.epochs = int(epochs)
+    if pretrained_backbone_path is not None:
+        config.pretrained_backbone_path = pretrained_backbone_path
 
     train_grad = False
     train_stress = False
@@ -452,6 +461,7 @@ if __name__ == "__main__":
                 args.file_format,
                 args.restart_model_path,
                 args.output_dir,
+                args.pretrained_backbone_path,
             ),
             nprocs=world_size,
         )
@@ -473,6 +483,7 @@ if __name__ == "__main__":
             args.file_format,
             args.restart_model_path,
             args.output_dir,
+            args.pretrained_backbone_path,
         )
     try:
         cleanup(world_size)

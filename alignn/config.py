@@ -8,6 +8,7 @@ from alignn.utils import BaseSettings
 from alignn.models.alignn import ALIGNNConfig
 from alignn.models.alignn_atomwise import ALIGNNAtomWiseConfig
 from alignn.models.ealignn_atomwise import eALIGNNAtomWiseConfig
+from alignn.models.ssl import ALIGNNSSLConfig
 
 # import torch
 
@@ -214,3 +215,7 @@ class TrainingConfig(BaseSettings):
         ALIGNNAtomWiseConfig,
         eALIGNNAtomWiseConfig,
     ] = ALIGNNAtomWiseConfig(name="alignn_atomwise")
+
+    # optional self-supervised learning & pretrained backbone configuration
+    ssl: Optional[ALIGNNSSLConfig] = None
+    pretrained_backbone_path: Optional[str] = None

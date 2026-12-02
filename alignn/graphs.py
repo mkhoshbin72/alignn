@@ -543,6 +543,9 @@ class Graph(object):
         # print("v", v)
         g = dgl.graph((u, v))
         g.ndata["atom_features"] = node_features
+        g.ndata["atomic_number"] = torch.tensor(
+            [[Specie(s).Z] for s in atoms.elements], dtype=torch.int64
+        )
         # g.ndata["node_type"] = torch.tensor(node_types, dtype=torch.int64)
         # node_type = torch.tensor([0 for i in range(len(atoms.atm_num))])
         # g.ndata["node_type"] = node_type
@@ -854,7 +857,7 @@ def compute_bond_cosines(edges):
     r1 = -edges.src["r"]
     r2 = edges.dst["r"]
     bond_cosine = torch.sum(r1 * r2, dim=1) / (
-        torch.norm(r1, dim=1) * torch.norm(r2, dim=1)
+        torch.norm(r1, dim=1) * torch.norm(r2, dim=1) + 1e-8
     )
     bond_cosine = torch.clamp(bond_cosine, -1, 1)
     # bond_cosine = torch.arccos((torch.clamp(bond_cosine, -1, 1)))

@@ -14,6 +14,7 @@ from alignn.config import TrainingConfig
 from alignn.models.alignn_atomwise import ALIGNNAtomWise
 from alignn.models.ealignn_atomwise import eALIGNNAtomWise
 from alignn.models.alignn import ALIGNN
+from alignn.models.ssl import load_pretrained_backbone
 from jarvis.db.jsonutils import dumpjson
 import json
 import pprint
@@ -181,6 +182,18 @@ def train_dgl(
         net = _model.get(config.model.name)(config.model)
     else:
         net = model
+    if getattr(config, "pretrained_backbone_path", None):
+        load_info = load_pretrained_backbone(
+            config.pretrained_backbone_path,
+            net,
+            device="cpu",
+            strict=False,
+        )
+        print(
+            "Loaded pretrained backbone from",
+            config.pretrained_backbone_path,
+            load_info,
+        )
     print(figlet_alignn)
     print("Model parameters", sum(p.numel() for p in net.parameters()))
     print("CUDA available", torch.cuda.is_available())

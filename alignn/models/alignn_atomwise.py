@@ -362,7 +362,9 @@ class ALIGNNAtomWise(nn.Module):
             self.link = torch.sigmoid
 
     def forward(
-        self, g: Union[Tuple[dgl.DGLGraph, dgl.DGLGraph], dgl.DGLGraph]
+        self,
+        g: Union[Tuple[dgl.DGLGraph, dgl.DGLGraph], dgl.DGLGraph],
+        return_features: bool = False,
     ):
         """ALIGNN : start with `atom_features`.
 
@@ -462,8 +464,10 @@ class ALIGNNAtomWise(nn.Module):
         # norm-activation-pool-classify
         out = torch.empty(1)
         additional_out = torch.empty(1)
+        h_graph = None
         if self.config.output_features is not None:
             h = self.readout(g, x)
+            h_graph = h
             out = self.fc(h)
             if self.config.extra_features != 0:
                 h_feat = self.readout_feat(g, features)
@@ -656,6 +660,12 @@ class ALIGNNAtomWise(nn.Module):
         result["grad"] = forces
         result["stresses"] = stress
         result["atomwise_pred"] = atomwise_pred
+        if return_features:
+            if h_graph is None:
+                h_graph = self.readout(g, x)
+            result["h_nodes"] = x
+            result["h_edges"] = y
+            result["h_graph"] = h_graph
         # print(result)
         return result
 
